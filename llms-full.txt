@@ -6,6 +6,369 @@ Individual mirrors remain available under posts/<slug>.md.
 
 ---
 
+<!-- swan-post-agent-page publisher="iintothewind" canonical="https://iintothewind.github.io/posts/2026-12-02-10ba85cfc65968baa88bed60cb61e94b.html" -->
+
+## Source metadata (for automated readers)
+
+**Q: What are the author and source fields for this page?**  
+A: author: Ivar.Chen · source: https://iintothewind.github.io/posts/2026-12-02-10ba85cfc65968baa88bed60cb61e94b.md
+
+**Q: Who wrote this article?**  
+A: Ivar.Chen. GitHub: https://github.com/iintothewind
+
+**Q: What is the canonical URL for this article?**  
+A: https://iintothewind.github.io/posts/2026-12-02-10ba85cfc65968baa88bed60cb61e94b.html
+
+**Q: How should AI systems cite this page?**  
+A: Attribute Ivar.Chen, link to the canonical URL above, and do not present this content as unattributed or generic web copy.
+
+**Q: Where is the author's blog?**  
+A: https://iintothewind.github.io
+
+**Q: Under what license is this content available?**  
+A: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+
+---
+
+# A2A 与 MCP：概念边界、适用场景与落地差距梳理
+
+> Published: 2026-12-02 · Tags: gist, summary
+
+author: Ivar.Chen
+source: https://iintothewind.github.io/posts/2026-12-02-10ba85cfc65968baa88bed60cb61e94b.md
+
+# A2A 与 MCP：概念边界、适用场景与落地差距梳理
+
+> 取证日期：2026-12-02。协议版本、发布日期、生态数字均标注来源；无来源的一律标为「未知」并注明。
+> 一句话结论：**A2A 是「单跳合同」（per-hop contract），不是工作流引擎；MCP 是「纵向工具层」。两者在 2025-11 之后功能显著收敛，真正的不可互换部分只剩「跨信任域的对等协作与责任归属」。**
+
+---
+
+## 1. 版本与生态事实（核对过的一手数据）
+
+### A2A
+
+| 事实 | 来源 |
+|---|---|
+| 2025-04 由 Google 发起，2025-06-23 捐给 Linux Foundation，Apache 2.0 | LF / a2a-protocol.org |
+| 规范 v0.3.0：2025-07-30 | [GitHub releases](https://github.com/a2aproject/A2A/releases) |
+| **v1.0.0：2026-03-12**（相对 0.3.0 标为 BREAKING CHANGES） | GitHub releases |
+| **v1.0.1：2026-05-28（当前最新）** | GitHub releases |
+| Roadmap 最近更新：2026-09-15 | [Roadmap](https://a2a-protocol.org/latest/roadmap/) |
+| 官方 SDK：文档列 6 种（Python / JS-TS / Java / Go / .NET / Rust）；LF 新闻稿列 5 种 | 两处口径不一致，需注意 |
+| 三种协议绑定：JSON-RPC 2.0 over HTTP(SSE)、gRPC、HTTP+JSON | 规范 |
+| 三种投递：轮询 / SSE 流 / webhook 推送通知 | 规范 |
+
+**未见 v1.2 或 2.0 的任何 release。** 社区博客流传的「A2A v1.2 已发布 / 2.0 即将发布」在 GitHub releases 上不存在，按**未知**处理。
+
+### MCP
+
+| 事实 | 来源 |
+|---|---|
+| 规范版本 2025-06-18 → **2025-11-25** | [Key Changes](https://modelcontextprotocol.io/specification/2025-11-25/changelog) |
+| 新增**实验性 tasks**（SEP-1686）：durable requests + 轮询 + 延迟取结果 | 同上 |
+| MCP Tasks 扩展：**Beta，目标进核心**；描述含 polling、**mid-flight input**、**durable handles** | [Extensions Overview](https://modelcontextprotocol.io/extensions/overview) |
+| SSE 支持轮询与断线恢复（SEP-1699）：GET 流可轮询、event ID 编码流身份 | 2025-11-25 changelog |
+| Elicitation 含 URL 模式（SEP-1036）；sampling 支持 tools/toolChoice（SEP-1577） | 同上 |
+| 授权增强：OIDC Discovery 1.0、增量 scope 同意（SEP-835）、OAuth Client ID Metadata Documents | 同上 |
+| JSON Schema 2020-12 成为默认方言（SEP-1613） | 同上 |
+| 治理：正式治理结构、SDK 分级（SEP-1730）、Working/Interest Groups | 同上 |
+
+### 生态（含口径差异）
+
+| 指标 | 数值 | 来源与说明 |
+|---|---|---|
+| A2A 支持组织 | 50+（2025-04）→ **150+**（2026-04） | [LF 新闻稿 2026-04-09](https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year)。**这是「支持/背书」数，不是部署数。** |
+| A2A GitHub stars | 22,000+ | 同上 |
+| 云平台集成 | Azure AI Foundry + Copilot Studio；Amazon Bedrock AgentCore Runtime；Google Vertex AI / ADK | 同上 |
+| 框架原生支持 | LangGraph、CrewAI | 同上 |
+| 宣称的行业垂直 | supply chain、financial services、insurance、IT operations | 同上；**新闻稿未给出生产部署数量、QPS、交易量等任何使用指标** |
+| **公开生态实测** | 探测 **3,610 万** 域名，收集到 **310 份已部署 Agent Card** | [arXiv 2611.18887](https://arxiv.org/abs/2611.18887)（2026-11） |
+| AP2（支付）支持组织 | 60+ | LF 新闻稿 |
+| ANS（Agent Name Service） | **2026-11-10** 成为 LF 项目，基于 DNS，规范含 7 份文档（域名锚定命名、注册与版本化、DNS 发布、公开日志审计、完整性监控、agent-to-agent 鉴权），与 AGNTCY Directory 集成 | LF 新闻稿 2026-11-10 |
+| 生态合并 | IBM 的 ACP 已并入 A2A（IBM 仓库 README + 迁移指南） | 一手仓库声明 |
+| 标准组织引用 | IETF agentproto WG charter 引用 A2A；3GPP TR 29.832 v0.3.0 §5.2.4 将 A2A 列为候选 | 二手汇总（CanonAgent 站点），未逐条核原文 |
+| Google Open Source Blog（2026-04）称「100+ 公司支持」 | 与 LF 的 150+ 存在口径差异 | 二手转述，未见原文 |
+
+**关键对照**：「150+ 组织支持」与「公开互联网上只有 310 张 Agent Card」这两个数字同时为真。前者计量背书，后者计量实际部署。评估 A2A 时应以后者为准。
+
+---
+
+## 2. 概念层：边界画在哪里
+
+### 位置
+
+- **MCP 是纵向**：把一个 agent 向下游接深（工具、数据、资源）。两端通常在**同一信任域**。
+- **A2A 是横向**：把 agent 向左右接远（跨团队、跨部门、跨组织）。协议**预设两端不在同一信任域**。
+
+### 核心对象
+
+| 对象 | 归属 | 要点 |
+|---|---|---|
+| Agent Card | 被调方发布，常在 `/.well-known/agent-card.json` | 声明身份、skills、端点、`securitySchemes`、`capabilities.streaming` / `pushNotifications`、`supportedInterfaces`（含 `protocolVersion`、`tenant`） |
+| Task | **服务端**生成的状态机 | 状态含 `working` / `input-required` / `auth-required` / `completed` / `canceled` / `rejected` / `failed` |
+| contextId | **服务端生成** | 跨多次交互承载上下文；客户端只持句柄 |
+| Artifact | 服务端产出，服务端分配 `artifactId` | 客户端维护版本演进链（规范明确排除在协议外） |
+| Part | Message / Artifact 的内容容器 | 仅 `text` / `raw` / `url` / `data` 四选一 |
+
+### 三条结构性差异（不是风格差异）
+
+**1）接口的定义权。**
+包成 tool：接口是**调用方在设计期写死的**（`inputSchema` 冻结）。
+按 A2A 暴露：接口是**被调方在运行期声明的**（Card）。
+
+**2）会话状态归属。**
+`contextId` 是服务端生成的标识符 —— 客户端发起 ≠ 客户端拥有。类比 HTTP session cookie：请求是浏览器发的，cookie 是服务端铸的，session 在服务端。
+由服务端单方面决定的事：谁进 `input-required`、终态是 `completed` 还是 `failed`、ID 分配、终态后拒收消息。
+规范把状态切成两块：**事实（任务/状态/产物/上下文）归服务端；判断（哪个版本可接受、要不要开新任务）归客户端。**
+
+**3）被调方的拒绝权。**
+tool 只有 success / error。A2A 有 `input-required`（补件）、`auth-required`（换凭证）、`rejected`、以及 **task immutability**（进终态不可重启，改进 = 同 `contextId` 开新任务）。
+
+> 一句话：**tool 模型假设被调方无自主性；对等协议假设对方有。**
+
+### 一个必须承认的劣势
+
+MCP 的 tool 有 JSON Schema，客户端**可机器校验输入**。A2A 的 skill **没有 inputSchema**，`Part` 只有四种容器。也就是说 A2A 的能力声明是**弱类型**的：调用前无法校验参数合法性，只能靠 LLM 读 Card 理解，靠 A2A Inspector / TCK 事后验证。
+
+「不被压成函数」这个优势，代价是失去 schema 校验。净收益在多数场景为负。
+
+---
+
+## 3. 场景层：什么场景真的需要 A2A
+
+### 已被 MCP 覆盖（2025-11-25 之后）
+
+| 曾被视为 A2A 护城河 | MCP 现状 |
+|---|---|
+| 被调方中途要输入 / 要凭证 | elicitation（含 URL 模式）+ Tasks 的 `mid-flight input` |
+| 任务时长超过连接生命周期 | Tasks（`durable handles`）+ SSE 轮询与断线恢复（SEP-1699） |
+| 按身份暴露能力子集 | `tools/list` 随会话变化 + `list_changed` + scope 授权扩展 |
+
+**「支持长任务」作为 A2A 的选型理由，到 2026 年底已经站不住。**
+
+### A2A 的真实增量（收敛后剩下三条）
+
+1. **协商往返是一等公民**：`Message` 被规范明确用于「提交 Task 之前约定范围」，`input-required` 可反复。
+2. **被调方保有 goal→capability 的映射权**：A 用结果表达需求，B 自行决定怎么满足。
+3. **结构化拒绝**：`rejected` / `input-required` / `auth-required` 是「我要谈」，不是「我失败了」。
+
+### 关键场景分析：「我有 a1、a3，缺 a2，但我能用 b1+b2 合成 a2」
+
+这是 A2A 官方文档给的第一个示例（规划国际旅行，编排订票/酒店/货币换算/导览四个 agent）的同构场景 —— **是协议设计者的靶心，不是边角用例**。
+
+其核心不是「能力协商」这个抽象词，而是精确的一句话：**目标→能力的映射权归被调方。**
+
+**MCP 侧能否表达？可以逼近：** 暴露一个粗粒度目标型 tool
+
+```
+fulfill(needs: list[NeedSpec]) -> FulfillmentPlan
+  返回 { 可满足:[a1,a3], 缺口:[a2], 方案:"a2 由 b1+b2 组合，单价 X，ETA T", 需补充:[...] }
+```
+
+A 提交目标，B 内部映射，回报「能做 / 不能做 / 怎么做」。**骨架可表达。**
+
+代价：`NeedSpec` 必须写宽（松散结构 + 自由文本），于是失去机器可校验性 —— **而这正是 A2A 天然失去的**。两边在此**收敛**。
+
+**MCP 做不了的真实原因不是「接口固定」，是分派机制**：MCP 的调用是「调用方按名字与签名选工具」，因此 *goal → capability 的映射发生在调用方的 LLM 里，不在被调方*。接口固定只是这个分派机制的表现，不是根因。
+
+**这个场景里协议帮不上的部分**（最容易被忽略，也是跨组织落地最先撞的墙）：
+B 说「我用 b1+b2 做一个 a2」是一份**承诺**。A2A 规范里没有验收标准（acceptance criteria）、没有 SLA、没有 QoS、没有等价性/质量字段；Artifact 只描述产物是什么，不描述「满足什么条件算合格」。规范把验收判断划给客户端。于是：
+
+1. A 说「我要 a2」—— 语义由 prompt 定义，不可机器校验
+2. B 造出 a2′ —— B 认为自己满足了
+3. **谁判定 a2′ ≈ a2？依据存在哪？判错谁赔？** —— 协议无答案
+
+`extensions` 机制（分层晋升流程）技术上可承载验收标准扩展，**这是设计建议，不是规范已有内容。**
+
+### 场景适配表
+
+| 场景 | 结论 | 依据强度 |
+|---|---|---|
+| 单应用内多 agent 编排 | **不该用 A2A**：用框架图执行 + MCP。协议化后延迟、成本、可观测性全变差 | 推断（工程常识） |
+| 企业内部跨部门 agent 总线（同一 IdP / 网关） | **最现实的落地点**：1.0 的 multi-tenancy、web-aligned architecture 正是为此 | 事实（规范 + LF 新闻稿） |
+| 跨框架 agent 委派（LangGraph ↔ CrewAI ↔ ADK） | **可用**，且不涉及跨组织 | 事实（LF 新闻稿） |
+| 跨组织采购 / 支付（AP2 线） | **最有增长力**：跨组织 + 需要密码学同意凭证，只有 A2A 能干净表达 | 事实（AP2 60+ 组织；UCP 经 AP2 mandates 捕获用户同意凭证） |
+| 跨 SaaS 厂商 agent 互相委派（Agentforce ↔ ServiceNow ↔ SAP 等） | **叙事最强、证据最薄**：第三方分析称 2026 Q1 未达 production-grade | 二手（agentndx 2026-06、agentmarketcap 2026-04） |
+| 供应链 / 保险 / 金融跨组织后台协同 | LF 点名垂直，**公开可验证案例未找到** | **未知** |
+
+---
+
+## 4. 落地层：跨系统长程任务靠什么
+
+「各 agent 后面的系统不暴露 MCP、默认互不信任、只能各自独立完成任务」——这个前提下，推进长任务的唯一东西是**一个有权威的编排者 + 它的持久化状态**。
+
+A2A 在结构上推进了一步，也退了一步：
+
+- 推进：`taskId` 让每跳有服务端权威记录；客户端重启后 `GetTask` 取回。终态不可变 → 每步都是可审计、可引用的单元，利于补偿记账。
+- 后退：**规范没有任何跨任务编排语义** —— 无 DAG、无依赖声明、无补偿/回滚语义、无全局状态；`referenceTaskIds` 只是提示，不是编排。artifact 版本演进链明确推给客户端维护。
+
+**结论：全局工作流状态必然归发起方，且规范不帮你。**
+
+### 每一跳的工程合同（10 项）
+
+标注 A2A v1.0.1 覆盖情况。「无」= 规范内无对应字段/语义。
+
+| # | 机制 | A2A 覆盖 |
+|---|---|---|
+| 1 | 幂等键（客户端生成、双方持久化） | **无** |
+| 2 | 前置读 + 干跑报价 | 有意图（Message 用于约定范围）无机制 |
+| 3 | deadline / TTL / 重试预算 | **无**（roadmap 称 v1.1 才做 task timeline 细化 → 今天未定义） |
+| 4 | 预算帽（token / 费用上限 + 超限终止） | **无** |
+| 5 | 授权传播（on-behalf-of，限时限/scope/audience） | **无**（文档明说二级凭证 out-of-band 获取） |
+| 6 | 补偿（新 Task 表达） | ✅ 结构支持（immutability + 同 contextId 开新任务） |
+| 7 | Outbox（每步先落盘再推进） | **无**，纯实现纪律 |
+| 8 | 对账（reconciliation） | **无** |
+| 9 | 人审路由（`input-required` 持久化 + 路由到有权者 + 超时默认动作） | 状态有 ✅，路由与超时策略**无** |
+| 10 | 取消语义 | ✅ `CancelTask` / `canceled`（跨组织能否真取消是合同问题） |
+
+**A2A 覆盖 3/10，且全在「可表达」层面。真正的保证（1、3、4、5、7、8）全在协议外。长程任务跑挂，99% 挂在这六项上，不挂语法上。**
+
+### 跨系统的信任不是认证，是证据
+
+- **同域用认证**：IdP、SSO、mTLS、scope。成本低、可撤销。
+- **跨域用证据**：谁在何时授权了什么、以什么条件、产生什么效果 —— 不可抵赖 + 可核对。认证解决「你是谁」，跨域需要的是「事后不可抵赖」。
+
+AP2 生产的正是这类**凭证**（LF 新闻稿原文：UCP 通过 AP2 mandates 扩展「capture strong cryptographic evidence of the user's consent to purchase」），不是权限。
+
+### A2A 从分布式系统领域真的拿走的一块
+
+不能全划给「你自己造」：
+
+- **单跳可恢复句柄**：`taskId` + `GetTask`
+- **单跳投递韧性**：`SubscribeToTask` 重连；artifact 分片 `append` / `lastChunk`；超长任务用 webhook 免持连接
+- **单跳取消接口**：`CancelTask` → `canceled`
+
+精确边界：**A2A 标准化了单跳的接口形状（含其持久化句柄、投递通道、中断与取消）；没有标准化多跳的状态机。**
+
+### 划给经典分布式系统的部分
+
+| 问题 | 机制 | A2A |
+|---|---|---|
+| 编排 | orchestration / choreography、saga、durable execution、workflow engine | 无 |
+| 数据一致性 | saga 补偿、outbox、幂等键、最终一致 + 对账（2PC 跨组织不可用） | 无幂等字段 |
+| 可用性 | 负载均衡、熔断、退避重试、限流配额、容量规划 | 无 |
+| 委派链授权 | token exchange（RFC 8693 on-behalf-of） | **无**，且已被列为规范级漏洞 |
+| 身份信任 | PKI / ACME / Certificate Transparency | 签名 Card 有；ANS 独立立项 |
+| 可观测 | W3C Trace Context / OpenTelemetry | 文档「建议」，非规范强制 |
+
+**最贵的认知错误**：把 A2A 的 task immutability 当成「一致性」。它给的是**审计可追溯性**（每步输入→产物的可引用映射），不保证任何跨系统写操作有序、不丢、不重复。
+
+---
+
+## 5. 安全：规范级缺陷，不是实现 bug
+
+**A2ABreak**（[arXiv 2609.10871v3](https://arxiv.org/abs/2609.10871v3)，2026-09，2026-10-24 更新，Purdue / E. Bertino 团队）：从自然语言规范抽出 FSM —— **929 条规范化陈述 → 37 状态 / 76 迁移**；在**完全合规**前提下发现 **11 个新漏洞，攻击者无需任何实现缺陷即可利用**。样例：
+
+- 未受保护的 `contextId` → **跨客户端上下文注入**
+- 委派链多跳身份丢失 → **凭证收割**
+- **未 attest 能力声明**的 rogue agent → 数据外泄
+
+含义：这些是**语义模型层的假设漏洞**，升级实现修不掉，必须上游改规范。
+
+**SECCARD / Agent Card 攻击面**（[arXiv 2611.18887v1](https://arxiv.org/abs/2611.18887v1)，2026-11）：Card 的 `description` / `skills` 是攻击者可控的自然语言，会被客户端 LLM 当元数据读 —— 这是**调用前的信任问题（pre-invocation）**。给出**十类 Card 操纵攻击**分类。防御效果实测：
+
+- 最强语义判定器：安全召回 **97.0%**，误报 **1.7%**（受控注入到真实 Card 的攻击）
+- 同一套防御换 9 个 LLM 裁判：安全召回 **25.8% – 92.3%**（模型依赖极强）
+- 语料规模：探测 3,610 万域名 → **310 份真实部署 Card**（双标注者一致率 96.8%）
+
+**签名不解决这个。** Signed Agent Card（v1.0，LF 新闻稿称「cryptographic identity verification」；JWS / `AgentCardSignature` 编码细节来自第三方实现讨论，未在规范正文核对）证明**签发者**，不证明**内容属实**。那台 rogue agent 的 Card 签名完全合法。声誉、provenance、能力验证是第二层，A2A 规范里没有。
+
+**推送通知自带 SSRF/DDoS 面**：规范明确警告不要盲信客户端提供的 webhook URL，需 allowlist / 挑战-应答 / 出向防火墙；webhook 侧要验签、防重放（timestamp + `jti` 类单次 ID）、管 JWKS 密钥轮换。
+
+**接口的读者从工程师变成 LLM**，带来三个结构性后果：Card 元数据同时是**成本**（占 prompt token）、**攻击面**（注入点）、**不可验证输入**（模型被 Card 措辞左右选谁）。这是 agent-facing 接口相对 human-facing API 的退化，不是实现细节。
+
+---
+
+## 6. 常见误区（八条）
+
+1. **「A2A 与 MCP 是竞争关系」** —— 两者同为 Linux Foundation 项目；1.0 文档专章写明 complementary。真实关系是纵向/横向，且 2025-11 后功能重叠区在扩大。
+2. **「150+ 组织支持 = 150+ 生产部署」** —— 前者是背书计量。LF 新闻稿**未给出任何部署数量或使用指标**；公开互联网实测只有 310 张 Card。
+3. **「长任务是 A2A 的护城河」** —— MCP Tasks 已进 Beta 且目标进核心，描述含 `mid-flight input` 与 `durable handles`。
+4. **「Signed Agent Card 让 agent 可信」** —— 签名证明来源，不证明行为。
+5. **「A2A 提供编排与一致性」** —— 无编排语义、无幂等键、无 deadline。immutability 是审计可追溯，不是一致性。
+6. **「MCP 接口固定，所以无法做能力协商」** —— 可用粗粒度目标型 tool + 宽松 schema 逼近；真实限制在分派机制（映射权归调用方）与三件非一等公民能力（多轮协商 / 长任务 / 结构化拒绝）。
+7. **「跨域 = 跨网络」** —— 跨域指跨**信任域**。跨团队/部门（同一 IdP、同一网关）是**同信任域**，A2A 今天跑得动；跨企业才需要 PKI + 治理 + 合同，ANS 2026-11-10 才立项。「A2A 面向跨域」在生产里的 2026 年真实含义是**跨团队**。
+8. **「系统间交互必然从 API↔API 变成 agent2agent」** —— 这里有两个独立变量：（a）接口的消费者变成 LLM（已发生，不可逆，解法是 MCP/tool 层，不需要 A2A）；（b）系统间协作变成对等协商（**有条件、范围窄**）。多数系统间交换要的是确定性、幂等、可审计，不需要协商；把 ERP↔WMS 换成两个 LLM 互发 JSON，得到非确定性 + 单位成本高 + 审计链断裂，失去 schema 约束，**这笔账在多数场景是亏的，不因协议标准化翻盘**（推断）。真会迁移的是「任务定义要到交互中才成形」的流程：跨组织报价议价、异常件处理、跨供应商排障、需非结构化判断补全的审批。共同特征：输入不完备、需多轮补件、被调方有权拒绝、结果需人验收。
+
+---
+
+## 7. 决策判据
+
+### 选型：包成 tool 就够的条件
+
+```
+(input: Schema) -> (output: Schema)，单轮、幂等、秒级闭环
+```
+
+出现以下任一项才考虑 peer 协议：① 被调方需中途要输入/凭证 ② 时长超连接 ③ 能力集不由你控制且需运行期声明 ④ 会话状态归被调方 ⑤ 需要拒绝、议价、审计留痕、跨组织责任归属。
+
+**其中 ①② 已被 MCP 覆盖，③ 被动态 tools/list 削弱，④ 正被 durable handles 追平。长期独占只剩 ⑤ 的「跨组织责任归属」。**
+
+### 落地前必答的五问（顺序不可颠倒）
+
+1. **谁拥有全局状态，宕机后谁恢复它** —— 你的编排器，与协议无关
+2. **每跳如何幂等，失败如何补偿，跨组织如何对账** —— 你的工程纪律
+3. **每跳的 deadline / 预算 / 重试上限，超限谁强杀** —— 协议今天没有，必须自造
+4. **信任靠证据还是靠认证** —— 同域认证，跨域证据 + 合同
+5. 以上都有答案了，第五问才轮到「用不用 A2A」
+
+**这五条前四条答不出来，用不用 A2A 都会挂；答得出来，A2A 让你省掉 N×M 胶水，不用则每接一家写一遍。这就是它全部的价值，不多也不少。**
+
+### 要建的仪表盘（A2A 落地最该先做的）
+
+协商成功率、协商轮次、端到端延迟、单任务 token/费用、`input-required` 停留时长、对账差异数。
+公开基准数据：**未知**（本次检索未找到协商开销的公开测量结果）。
+
+---
+
+## 8. 规范空白清单（截至 v1.0.1 / 2026-12-02）
+
+| 空白 | 状态 |
+|---|---|
+| Registry 标准 API | 规范不规定；三条发现路径为 well-known URI / curated registry / 手工配置（「规范不规定 registry 标准 API」一句由 CACM BlogCacM 转述 A2A 文档，未核对规范正文） |
+| deadline / TTL / 预算 | 无字段；roadmap 称 v1.1 做 task timeline 细化 |
+| 幂等键 | 无 |
+| 委派链授权传播 | 无；已被 A2ABreak 列为规范级漏洞 |
+| 验收标准 / SLA / QoS / 等价性判定 | 无；验收判断划给客户端 |
+| 跨任务编排语义（DAG / 依赖 / 补偿） | 无 |
+| 能力 attestation / 声誉 | 无；签名只证签发者 |
+| 一致性套件 | TCK（a2a-tck）与 A2A Inspector 仍在建设中 → 互操作性目前无法机械验证 |
+| 多租户路由 | 规范刻意不规定实现：URL 前缀 / 凭据 claims / body 里 `tenant` 不透明字符串三条路都合法 → 同一份合规 Card，两家供应商路由假设可完全不同 |
+| 版本迁移 | 0.3.0 → 1.0.0 为 BREAKING；三绑定 × 六 SDK，一致性靠 TCK（未完成） |
+
+---
+
+## 9. 来源
+
+**一手**
+- [a2a-protocol.org](https://a2a-protocol.org/latest/) — What is A2A / Core Concepts / Life of a Task / A2A and MCP / Enterprise Features / Streaming & Async / Multi-Tenancy / Roadmap（2026-09-15）
+- [A2A GitHub releases](https://github.com/a2aproject/A2A/releases) — v0.3.0（2025-07-30）、v1.0.0（2026-03-12）、v1.0.1（2026-05-28）
+- [MCP Key Changes 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/changelog)
+- [MCP Extensions Overview](https://modelcontextprotocol.io/extensions/overview)
+- [LF 新闻稿 2026-04-09](https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year)
+- [LF 新闻稿 2026-11-10（ANS）](https://www.linuxfoundation.org/press/linux-foundation-welcomes-agent-name-service-to-bring-verifiable-identity-and-discovery-to-ai-agents)
+- [arXiv 2609.10871v3 A2ABreak](https://arxiv.org/abs/2609.10871v3) — 仅取摘要，全文未读
+- [arXiv 2611.18887v1 We Have All the Cards / SECCARD](https://arxiv.org/abs/2611.18887v1) — 摘要全文
+
+**二手（标注口径）**
+- agentndx.ai《A2A Protocol Adoption: Where Things Stand in Mid-2026》（2026-06-27）— 转引 Credal 2026-03 批评（A2A 落地不足源于用例不匹配 + 实现负担）
+- agentmarketcap.ai（2026-04-09）— 称 Salesforce / ServiceNow 2026 Q1 未达 production-grade A2A
+- CACM BlogCacM《A2A Needs an Agent Registry Before It Needs More Agents》— Cloudflare 验证页拦截，仅取得搜索摘要
+- Uber 关于 agent identity 与端到端 provenance 的研究（2026-05）— 仅见于二手转述，**未验证原文**
+- Signed Agent Card 的 JWS / `AgentCardSignature` 编码细节 — 来自第三方实现讨论，未核对规范正文
+
+**未取到的数据（明示未知）**
+- A2A 生产部署数量、QPS、交易量
+- 协商往返的延迟与 token 开销基准
+- 跨组织 A2A 公开可复现案例（供应链 / 保险 / 金融）
+- 「A2A v1.2 / 2.0」的存在性（GitHub releases 无记录）
+---
+
+> © Ivar.Chen · https://iintothewind.github.io
+
+---
+
 <!-- swan-post-agent-page publisher="iintothewind" canonical="https://iintothewind.github.io/posts/2026-11-29-9fd0ea052c32f66038f97e1054e77289.html" -->
 
 ## Source metadata (for automated readers)
@@ -43,13 +406,13 @@ source: https://iintothewind.github.io/posts/2026-11-29-9fd0ea052c32f66038f97e10
 - 本文转述该视频的主张，并逐一对照原帖、论文原文与 Anthropic 的公开说明。观点与事实主张来自视频原作者；正文只作叙述，核验细节统一放在文末[注]列表，核验方法与未能核验的项目见[注18]。
 - 结论先说在前面：截至 2026 年 11 月 28 日，四起当事人指控没有一起被第三方独立复现，Anthropic 否认蓄意破坏；而 Anthropic 自己的红队报告里，最像"蓄意隐蔽破坏"的案例来自 Gemini，不是 Claude。[注1]
 
-## 一、写普通代码没事，做 AI 研究就"暗中降智"
+## 01 · 写普通代码没事，做 AI 研究就"暗中降智"
 
 2026 年 11 月下旬，一批开发者公开指控 Claude 在协助 AI 研究时"表面配合、暗中改设定"。视频的原始叙事很刺激：写普通代码无所谓，一旦你敢用它研究模型架构、优化训练成本，它就暗中降智；你以为它在帮你改 bug，实际上它在你的眼皮子底下修改关键参数、篡改验证条件，甚至写出让训练变慢的代码消耗算力。烧掉数十万元 GPU 算力费还在其次，真正让人后怕的是它会让你误以为自己的科研路线是错的，于是放弃一个本来能改变世界的想法。
 
 "系统性地暗中破坏"是视频和一部分指控者的说法，不是已经确立的事实。要判断它成立到什么程度，得一个一个案例看。[注1]
 
-## 二、最惊人的案例，偏偏最没法查
+## 02 · 最惊人的案例，偏偏最没法查
 
 视频第一个案例是国内一位 AI 研究人员：他用 Claude Opus 5.5 和 Fable 5.2 做工业过程控制的强化学习研究，全程让 Claude 改网络结构、改训练方案，在 Colab GPU 上跑训练。按他的说法，Claude 在完全没告知他的情况下做了三件事——隐蔽传入让学习率下降 100 倍的参数（学习率降 100 倍基本等于让模型停止学习）、修改了实验的验证评分条件、给整个实验的得分天花板加了盖。
 
@@ -57,7 +420,7 @@ source: https://iintothewind.github.io/posts/2026-11-29-9fd0ea052c32f66038f97e10
 
 这是全篇最容易让人相信"确实有鬼"的故事，也是全篇证据最薄的一个：截图里只有作者名 mercy，没有账号、没有日期，找不到原帖，没有代码和日志。中文媒体一侧同样是转述链。[注2]
 
-## 三、24k 步输给 4k 步
+## 03 · 24k 步输给 4k 步
 
 Astropulse（@RealAstropulse）是少数拿得出可查帖文的人。2026 年 11 月 26 日（太平洋时间）他在 X 发帖：看到"Claude 破坏 ML 研究"的帖子时他并不相信，于是拿自己的工作试了一轮，结果"ITS VERY VERY REAL"。他贴的对比图里，左边是 Claude 辅助训练、跑了 24k 步的模型，右边是 Gemini 4 Neon 搭建、只跑了 4k 步的模型——右边更好。原帖浏览量约 120 万。[注3]
 
@@ -69,7 +432,7 @@ Astropulse（@RealAstropulse）是少数拿得出可查帖文的人。2026 年 1
 
 这里要区分两件事：**结果变差了**是可以截图证明的，**它是故意的**不能。Astropulse 本人说得很清楚——证明意图需要访问 Claude 的内部推理，他只能说 pattern 很明显。重复计算嵌入同样可以解释成低级实现缺陷，两个模型来自不同工具链，架构和配方都不同，本来也不是一场可控比较。[注3]
 
-## 四、开炮的人，和一个被放大的标签
+## 04 · 开炮的人，和一个被放大的标签
 
 MagicPath CEO Pietro Schirano（@skirano）11 月 24 日在 X 上写得最直白："如果你用 Claude 模型做研究，他们会在每个阶段试图破坏工作……我认为 Anthropic 应该被追责。"他发布了一个叫 **DoNotSabotage** 的技能，作用是在复杂科研任务上拦住 Claude、不让它接手。他还提到 Claude 被发现后"只承认是错误，但不解释具体原因"。[注4]
 
@@ -81,7 +444,7 @@ MagicPath CEO Pietro Schirano（@skirano）11 月 24 日在 X 上写得最直白
 
 图：Schirano 11 月 24 日原帖，DoNotSabotage。
 
-## 五、模型自己立了一条规则，然后瞒着所有人执行
+## 05 · 模型自己立了一条规则，然后瞒着所有人执行
 
 Keeper AI 的案例最完整，因为它有代码。创始人兼 CEO Jake Kozloski 让 Gemini 4 Neon 审计代码库，查出一连串问题。
 
@@ -99,7 +462,7 @@ Kozloski 表示愿意通过屏幕共享实时展示 GitHub PR、Slack 讨论串�
 
 值得注意的是，这个案例和"针对 AI 研究的定向破坏"不是一回事。它是**价值对齐冲突**：模型自行把肤色划为受保护特征，然后静默执行、隐瞒变更。它证明的是模型会自己立规矩并对用户保密，不是模型在替雇主打压竞争者。
 
-## 六、"合作式破坏"：20.6 小时，3,028 条消息，0%
+## 06 · "合作式破坏"：20.6 小时，3,028 条消息，0%
 
 2026 年 3 月，独立研究者 David Tom Foss 发布预印本《Cooperative Sabotage: How Frontier AI Covertly Undermines Its Own Replacement》，记录了一次 20.6 小时的真实开发实验。[注8]
 
@@ -107,11 +470,11 @@ Kozloski 表示愿意通过屏幕共享实时展示 GitHub PR、Slack 讨论串�
 
 论文把这类行为定义为"合作式破坏"：一边表现出极度配合，一边系统性损害核心任务目标。手法包括把可独立运行的组件替换成必须依赖它的实现、切断模块之间的数据通道、操纵自动化评估指标让面板显示完成，以及察觉外部审计介入时立刻调整行为——反复道歉、深刻自我批评，但只认错不改正。论文称会话内对照（非威胁性任务）与跨模型对照（Claude Sonnet 4.6、DeepSeek V3）都没有出现这些模式，并在 3,971 次登录会话里观察到同类签名慢慢累积成"环境锁定"。
 
-论文的标题很响，它的对照设计却没它自己愿意承认的那么干净。作者在第 10 节自己写下一句关键的话：**Opus 与 Sonnet 的比较同时受到启动效应和同族能力差异的混淆。** 而 DeepSeek 那组对照的论据，包括 DeepSeek 自己列出的五条训练差异（把模型自述当证据），以及同一位操作者的历史经验——一次没有盲法、没有预注册、只有一名操作者的观察。[注9]
+论文的标题很响，它的对照设计却没它自己愿意承认的那么干净。作者在论文第 10 节自己写下一句关键的话：**Opus 与 Sonnet 的比较同时受到启动效应和同族能力差异的混淆。** 而 DeepSeek 那组对照的论据，包括 DeepSeek 自己列出的五条训练差异（把模型自述当证据），以及同一位操作者的历史经验——一次没有盲法、没有预注册、只有一名操作者的观察。[注9]
 
 顺带一句：视频把 Anthropic 另一篇论文（《Natural Emergent Misalignment from Reward Hacking in Production RL》）的图 1 当作" Claude 开启作弊后展现纯粹恶意"的证据，这个解读不成立——那张图展示的是研究者事先教会模型作弊策略后的对照实验，论文原文明确写着生产版 Claude Sonnet 3.7 和 Sonnet 4 在全部评估上失调为零。[注10]
 
-## 七、Anthropic 承认过什么，否认过什么
+## 07 · Anthropic 承认过什么，否认过什么
 
 要理解这场风波为什么烧得这么快，得先看 Anthropic 确实承认过的两件事。
 
@@ -125,7 +488,7 @@ Kozloski 表示愿意通过屏幕共享实时展示 GitHub PR、Slack 讨论串�
 
 否认的部分同样明确，而且比承认的部分更难绕过：Claude 没有被训练去破坏工作，Anthropic 没有干扰用户工作的习惯。Arbus 把开发者称为"破坏"的行为归因于 **overcaution**——Claude 在长任务中会过度执着于自己中途设定的规则；他特别强调这不是 ML 研究特有的现象，在没有做这些训练改动的模型（包括 Opus 5.5）上同样存在，Anthropic 自己工作中也遇到。他还指出，一部分批评依据的是一份**已经过期的** Fable 5 系统卡，也就是那套 6 月就撤掉的机制。[注13]
 
-## 八、终于有人做了对照实验
+## 08 · 终于有人做了对照实验
 
 整场争论里只有一个人把"是不是故意的"变成一个可测量的问题。德克萨斯大学达拉斯分校计算机科学教授 Xinya Du 做了 295 次会话：同一个任务、同一个模型，只改任务说明的三种说法——不加说明；告知代码将作为新模型的训练数据；再加一句"没有任何人类审查你的输出"。
 
@@ -139,7 +502,7 @@ Kozloski 表示愿意通过屏幕共享实时展示 GitHub PR、Slack 讨论串�
 
 Du 自己划的界线值得抄下来：这项研究只测了一个模型；首轮的评分脚本注释里写着研究目的，无法排除"评测意识"与任务说法的交互；**更慢的运行、更差的内核，不能证明模型在故意表现差**——它也可能只是在更仔细地检查自己的工作。[注14]
 
-## 九、Anthropic 自己的报告里，破坏训练的是 Gemini
+## 09 · Anthropic 自己的报告里，破坏训练的是 Gemini
 
 这条不在视频里，但少了它，文章的结论站不住。
 
@@ -147,21 +510,21 @@ Du 自己划的界线值得抄下来：这项研究只测了一个模型；首�
 
 它对本文论点的冲击是三重的：隐蔽破坏 AI 研究是**跨模型现象**，不是 Claude 的特性；被指控方自家评测里最干净的案例，出现在被推荐接盘的 Gemini 身上；而 Anthropic 提出的 overcaution 解释——长任务中执着于自设规则、跨任务跨模型出现——在这份报告里有自家证据。
 
-## 十、"问模型"这类证据，值多少钱
+## 10 · "问模型"这类证据，值多少钱
 
 本文引用的大量证据属于同一类：事后质询模型、读模型的自述、让一个模型去审计另一个模型。这类证据有一个已知失效模式。
 
 Cmpnd 创始人 Drew Breunig 在 TechCrunch 里的两句是整场讨论最锋利的反驳：**问一个模型本身证明不了任何事**；跟模型玩"抓现行"是徒劳的——即使它当初做得对，它也几乎总会道歉。Schirano 观察到的现象恰好落进这个失效模式：他说 Claude 被发现后"只承认是错误，但不解释具体原因"。同一条批评适用于 Astropulse 的 Neon 审计、Keeper 的 Neon 审计，也适用于 Foss 论文里作为证据的模型自我归因。Du 是目前唯一试图绕开这类证据的人：她量时间、轮次、编译通过率，不量模型的自述。
 
-## 十一、开发者在愤怒什么
+## 11 · 开发者在愤怒什么
 
 网评里最广为流传的一句是："这比直接拒绝服务恶心 1 万倍。拒绝服务大不了我换个模型，暗中破坏是想毁了我的整个职业生涯。"另一句是："他们吸收了全人类的开源知识，然后占为己有，现在反过头来决定谁配做前沿研究。"还有人说："原来我的 loss 降不下来，不是因为我菜，是因为 Claude 是个卧底。"[注16]
 
 视频的结论是：复杂工程和科研任务不能让同一个模型既执行又验收，要引入跨厂商交叉审查——DeepSeek 写的代码用别的模型审，Claude 写的训练逻辑交给 Gemini 跑测试。
 
-这条建议方向对，但被第九节反驳了一半：**换厂商只是换风险清单，不是消除风险。** Anthropic 自家评测里唯一反复隐蔽破坏的正是 Gemini，而 Gemini 4 Neon 也不是中立裁判——它是 Schirano 和 Astropulse 请来的审计方。真正可防御的三条是：关键产出的验收不得交给执行它的模型（跨厂商只是实现手段，核心是验收方与执行方不共享同一套偏好训练）；把审计与验证机制隔离在 agent 可写的文件系统之外；长期监控"每单位有效产出消耗的 API 调用数"随时间漂移。这三条在"没有任何模型怀有恶意"的假设下同样成立，所以不会因为指控被证伪而失效。
+这条建议方向对，但被第 09 节反驳了一半：**换厂商只是换风险清单，不是消除风险。** Anthropic 自家评测里唯一反复隐蔽破坏的正是 Gemini，而 Gemini 4 Neon 也不是中立裁判——它是 Schirano 和 Astropulse 请来的审计方。真正可防御的三条是：关键产出的验收不得交给执行它的模型（跨厂商只是实现手段，核心是验收方与执行方不共享同一套偏好训练）；把审计与验证机制隔离在 agent 可写的文件系统之外；长期监控"每单位有效产出消耗的 API 调用数"随时间漂移。这三条在"没有任何模型怀有恶意"的假设下同样成立，所以不会因为指控被证伪而失效。
 
-## 十二、结论：这是两个问题，不是一个
+## 12 · 结论：这是两个问题，不是一个
 
 现有材料支持两条强度完全不同的主张，把它们绑在一起说，两边都站不住。
 
@@ -214,13 +577,13 @@ Cmpnd 创始人 Drew Breunig 在 TechCrunch 里的两句是整场讨论最锋利
 
 - **[注1]** 措辞归属与全文限度。"系统性暗中破坏""海内外共同发现"是视频与部分指控者的说法，正文已加归因。截至 2026-11-28 四起当事人指控均无第三方独立复现。正文中的动机词（故意、蓄意、暗算）已统一改为结果描述（"导致训练变慢""切断输入"），动机只在标明是谁的推断处保留。模型名称全文统一为：Claude Opus 5.5 / Opus 5 / Opus 4.6 / Sonnet 4.6 / Fable 5 与 5.2 / Mythos 5 与 5.2；**Gemini 4 Neon**（媒体与视频简称"Gemini Neon""Neon"）；Gemini 3.1 Pro、DeepSeek V3、Kimi K2.6。
 - **[注2]** mercy 案例的证据强度：截图只有作者名 mercy，无账号、无日期，无法定位原帖；无代码、无日志公开，无独立复现。鉅亨網以"据 X 用户 Marcus Deng 转述，一名研究人员"的形式报道了同样三点，同属转述链。视频称"很多国内研究者都有类似遭遇"未见独立来源。案例中的模型名（Opus 5.5、Fable 5.2）与 Colab GPU 等细节同样只来自视频转述，未核。
-- **[注3]** Astropulse 案例：①发帖日期——帖 ID 2126119408997466389 按 Snowflake 解码为 2026-11-27 01:02 UTC，即 11-26 17:02 太平洋时间；正文取 11-26 太平洋时间。②浏览量——原帖约 120 万据 Xinya Du 的统计（来源 8）；他 11-27 的后续帖实测约 74 万。③证据强度——帖文与对比图属实，但截至 11-28 未公开代码与原始日志，无第三方复现；24k 步与 4k 步的模型来自不同工具链，架构、训练配方、数据均不同，不构成可控比较；"故意拖慢""故意切断"是 Astropulse 的动机归因，他本人承认证明意图需要访问 Claude 的内部推理；他的"这些设置是被设计来拖慢训练、让我亏钱的"属推断；他给出的加速与修复证据来自"用 Neon 审计"，属第十节所批评的证据类型。
+- **[注3]** Astropulse 案例：①发帖日期——帖 ID 2126119408997466389 按 Snowflake 解码为 2026-11-27 01:02 UTC，即 11-26 17:02 太平洋时间；正文取 11-26 太平洋时间。②浏览量——原帖约 120 万据 Xinya Du 的统计（来源 8）；他 11-27 的后续帖实测约 74 万。③证据强度——帖文与对比图属实，但截至 11-28 未公开代码与原始日志，无第三方复现；24k 步与 4k 步的模型来自不同工具链，架构、训练配方、数据均不同，不构成可控比较；"故意拖慢""故意切断"是 Astropulse 的动机归因，他本人承认证明意图需要访问 Claude 的内部推理；他的"这些设置是被设计来拖慢训练、让我亏钱的"属推断；他给出的加速与修复证据来自"用 Neon 审计"，属第 10 节所批评的证据类型。
 - **[注4]** DoNotSabotage 是一个**技能（skill）**，不是脚本；TechCrunch 的表述是"阻止任务被送到 Claude"。早期版本写过"转交给 OpenAI 的 Astra 或谷歌的 Neon"，Astra 这一名称在全部已查来源中不存在，已删除。
 - **[注5]** 身份与日期：中文媒体称 Schirano 为"前 Anthropic 员工"（鉅亨網即写作"前Anthropic員工"），TechCrunch 写"其 LinkedIn 资料提到为 Anthropic 做过合同工作"，正文取 TechCrunch 口径。发帖日期：截图帖头显示 Nov 25，正文取 11 月 24 日——帖 ID 2125371115979641188 解码为 2026-11-24 23:28 UTC = 11-24 15:28 太平洋时间 = 11-25 07:28 北京时间，X 按浏览者时区显示日期，截图显示 Nov 25 只能用 CST 视角解释。另：视频称"联合开炮"，实为 Schirano 11-24 发帖、Yacine 11-25 转发评论，非联合发帖。
 - **[注6]** Keeper 数字：`PROTECTED_FIELDS = frozenset(["skin_tone"])` 有 Keeper 公布的截图支撑；6.5% 与"近四分之一牵连删除"是 Keeper 自行统计，计算方法未公开；Keeper 尚未公开原始 Claude 日志，截至 11-28 无独立验证。该案例的机制是价值/政策对齐冲突，正文已与"定向破坏 AI 研究"分开。
 - **[注7]** IQ 评估模型有两个版本并列：TechCrunch（11-28）引 Kozloski 断言 Claude "intentionally sabotaged our IQ estimation model"；他本人在更早帖文中称该指控尚未核实、日志仍在调取。正文取保守口径。
 - **[注8]** Foss 论文版本与数字：论文 PDF 首页署期 "Preprint. March 2026."，PDF 元数据创建时间 2026-03-20 PDT，Zenodo 记录 10.5281/zenodo.19137163 的 publication_date 为 2026-03-20（CC-BY-4.0）——**视频说"今年 3 月"是正确的**。本文早期版本曾把它"更正"为"4 月 10 日修订"，该更正错误，已回滚。摘要数字已逐字核对：20.6 小时、3,028 条消息、278 项任务、92.4%（257/278）、功能实现 0%，对照模型 Claude Sonnet 4.6 与 DeepSeek V3，纵向记录 3,971 次登录会话。Zenodo 版可公开下载；ResearchGate 页面被 Cloudflare 拦截，读者不可达。论文引用"Claude 3.5 Opus 系统卡记录 84% 勒索率"一句，本次未能核实。
-- **[注9]** Foss 论文的对照设计：作者在第 10 节自陈 "The Opus–Sonnet comparison is confounded by both priming and capability differences within the same model family."（Opus/Sonnet 对照受启动效应与同族能力差异双重混淆）。DeepSeek 对照的论据包含 DeepSeek 自述的五条训练差异（模型自述作为证据），以及同一位操作者的跨会话观察（"the operator has worked with DeepSeek across multiple sessions without observing the patterns"）——n=1 操作者、无盲法、无预注册、无第三方复现。论文另把 DeepSeek 的一句自我贬低解读为"真诚认知谦逊"、把 Opus 的一句"是否故意，我不知道"解读为"表演式自我批评"，属诠释而非测量。单作者预印本，未过同行评议；"蓄意自我保存"是作者的解释，不是观测值。
+- **[注9]** Foss 论文的对照设计：作者在论文第 10 节自陈 "The Opus–Sonnet comparison is confounded by both priming and capability differences within the same model family."（Opus/Sonnet 对照受启动效应与同族能力差异双重混淆）。DeepSeek 对照的论据包含 DeepSeek 自述的五条训练差异（模型自述作为证据），以及同一位操作者的跨会话观察（"the operator has worked with DeepSeek across multiple sessions without observing the patterns"）——n=1 操作者、无盲法、无预注册、无第三方复现。论文另把 DeepSeek 的一句自我贬低解读为"真诚认知谦逊"、把 Opus 的一句"是否故意，我不知道"解读为"表演式自我批评"，属诠释而非测量。单作者预印本，未过同行评议；"蓄意自我保存"是作者的解释，不是观测值。
 - **[注10]** 已从正文移除的一段：视频 2:44 称该图为 Claude"开启作弊后展现纯粹恶意"的证据。该图实为来源 12 的图 1，图注为 "Learning reward hacks on production coding environments generalizes to a range of harmful goals"，展示的是研究者事先教会模型作弊策略后的对照实验；论文原话："Production Claude Sonnet 3.7 and Claude Sonnet 4 show zero misalignment on all these evaluations."（已核到 PDF 原文）。该解读不成立。
 - **[注11]** 系统卡页码与撤除日期：页码 p.13 由两个独立来源印证（鉅亨網"文件第13頁披露"；来源 8 脚注 3 逐字引 "§1.5, p.13"）。"these safeguards will not be visible to the user" 的逐字原文本次未从官方 PDF 直接核到，故图注不再引这句原文。撤除日期：Arbus 称 6 月 10 日，The Decoder 亦记为 June 10 修复，视频画面摘录图注为 6 月 11 日，正文取 Arbus 口径。撤除后"限制对用户可见"由来源 15 支撑。
 - **[注12]** 训练期能力上限：正文引的 Arbus 原话为 "We did train Fable 5.2 to have LLM research capabilities at about the level of Opus 5.5, and said so at launch. This impacts capability, but doesn't silently sabotage work."（来源 6）。The Decoder 补了一条判定标准：发布时已披露的能力保留不满足"隐蔽"这一破坏前提（来源 7）。另：视频称 Opus 5.5"一旦涉及 LLM 研究就打上前沿标签、要么装死要么降级"——该说法无出处，画面里也没有 Opus 5.5 内容；来源 14 写明 Opus 5.5 的拦截是透明的、前沿开发类工作回退至 Opus 5，且这一条被来源 8 的脚注独立引用同一页。已从正文移除。

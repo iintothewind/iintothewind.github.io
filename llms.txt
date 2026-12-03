@@ -15,7 +15,8 @@ Each post is also published as Markdown for automated readers:
 
 - [llms-full.txt](https://iintothewind.github.io/llms-full.txt) — all posts in one file
 
-## Posts (75)
+## Posts (76)
+- [A2A 与 MCP：概念边界、适用场景与落地差距梳理](https://iintothewind.github.io/posts/2026-12-02-10ba85cfc65968baa88bed60cb61e94b.md) — A2A 与 MCP：概念边界、适用场景与落地差距梳理 取证日期：2026-12-02。协议版本、发布日期、生态数字均标注来源；无来源的一律标为「未知」并注明。 一句话结论：A2A 是「单跳合同」（pe
 - [Claude 在暗中破坏你的 AI 研究吗](https://iintothewind.github.io/posts/2026-11-29-9fd0ea052c32f66038f97e1054e77289.md) — Claude 在暗中破坏你的 AI 研究吗 原标题：Claude暗中破坏AI研究，大量开发者炮轰Anthropic（Bilibili BV1m21Vz7Ea8，UP主"村长聊AI"） 本文转述该视频的
 - [中国 AI 算力到底有多稀缺?](https://iintothewind.github.io/posts/2026-11-17-40a461008e13c689c09911bbc3de8ad1.md) — 中国 AI 算力到底有多稀缺 来源：BV1QDsc6WEJ8 全国总量：跟 Meta 一家差不多，但只有 Google 的一半 从 2022 年到今年，所有的 AI 芯片算力加起来，仅仅和 Meta 
 - [2026 年 AI 发展与 2027 年预测](https://iintothewind.github.io/posts/2026-11-14-a2c069bc5ff796d0ffc7e2f8fbfd98f1.md) — 2026 年 AI 发展与 2027 年预测：从能力增长到组织化递归 2026-11-14。本文论实验室内部 RSI 与前沿能力，不论开源 RSI 模型（如 RSI-Anything，2026-10-
